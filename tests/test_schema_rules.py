@@ -246,10 +246,16 @@ def test_every_mapping_prefix_is_checked_or_a_public_vocabulary():
 
 
 def _without_written_iri(entry):
-    """An element without the IRI a merged copy writes out, which the next test compares."""
+    """An element, and each of its attributes, without the IRI a merged copy writes out,
+    which the next test compares."""
     entry = dict(entry)
     entry.pop("enum_uri", None)
     entry.pop("slot_uri", None)
+    if isinstance(entry.get("attributes"), dict):
+        entry["attributes"] = {
+            name: {k: v for k, v in (body or {}).items() if k != "slot_uri"}
+            for name, body in entry["attributes"].items()
+        }
     return entry
 
 
