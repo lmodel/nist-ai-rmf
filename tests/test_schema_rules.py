@@ -77,8 +77,8 @@ ELEMENT_KINDS = ("classes", "enums", "types", "subsets")
 # vocabulary's IRI. The copy shares none, so a new overlap fails the test.
 SHARED_WITH_NEIGHBOURS = {name: set() for name in NEIGHBOURS}
 
-# The classes `just lokf-adapt` re-roots on Concept, which the README lists
-# for the plugins' Known LOKF types setting.
+# The classes `just lokf-adapt` roots on Concept. The README lists the concrete
+# classes at and below them for the plugins' Known LOKF types setting.
 ROOTS = {
     "AiRmfFunction",
     "AiRmfCategory",
@@ -283,15 +283,25 @@ def test_this_copy_holds_each_family_copy(name):
     [("nist-ai-100-1.yaml", "nist_ai_100_1"), ("nist-ai-600-1.yaml", "nist_ai_600_1")],
 )
 def test_a_top_level_slot_keeps_its_publications_iri(name, prefix):
-    """Each top-level slot of a family copy keeps its IRI here. A class attribute takes this
-    schema's prefix in this copy alone: lokf issue 168, closed with no release since lokf
-    0.9.0. The committed JSON-LD context does not share it, and tests/test_catalogue.py holds
-    that context to each publication."""
+    """Each top-level slot of a family copy keeps its IRI here. tests/test_catalogue.py holds
+    the committed JSON-LD context to each publication."""
     mine = _doc(COPY)["slots"]
     theirs = _doc(NEIGHBOUR_DIR / name)["slots"]
     for slot, body in theirs.items():
         written = body.get("slot_uri") or f"{prefix}:{slot}"
         assert (mine[slot].get("slot_uri") or f"{prefix}:{slot}") == written, slot
+
+
+def test_a_class_attribute_keeps_its_publications_iri():
+    """Each class attribute takes the prefix of its class, so it keeps the IRI of the
+    publication that defines it."""
+    doc = _doc(COPY)
+    default = doc["default_prefix"]
+    for name, cls in doc["classes"].items():
+        prefix = (cls.get("class_uri") or f"{default}:{name}").partition(":")[0]
+        for attr, body in (cls.get("attributes") or {}).items():
+            written = (body or {}).get("slot_uri") or f"{default}:{attr}"
+            assert written == f"{prefix}:{attr}", (name, attr)
 
 
 def test_the_family_class_is_no_concept_type():
