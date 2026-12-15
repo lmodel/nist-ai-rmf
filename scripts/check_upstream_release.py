@@ -35,8 +35,8 @@ USER_AGENT = "lmodel-nist-ai-rmf-upstream-check"
 # The repository, and the release its modules are vendored from. tests/test_upstream.py
 # holds the vendored files to their hashes.
 VENDORED_FROM = {
-    "lmodel/nist-ai-100-1": "v0.1.0",
-    "lmodel/nist-ai-600-1": "v0.1.1",
+    "lmodel/nist-ai-100-1": "v0.2.4",
+    "lmodel/nist-ai-600-1": "v0.2.4",
 }
 
 # A repository whose first release this one waits for, and where its schema asset goes.
