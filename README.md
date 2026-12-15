@@ -17,17 +17,15 @@ NIST AI RMF family: NIST AI 100-1 and NIST AI 600-1 as one schema (LinkML)
 
 ## What it models
 
-The schema models nothing of its own. It holds [NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1), the AI Risk Management Framework 1.0, and [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1), its Generative AI Profile, as [lmodel/nist-ai-100-1](https://github.com/lmodel/nist-ai-100-1) and [lmodel/nist-ai-600-1](https://github.com/lmodel/nist-ai-600-1) model them. It adds `NistAiRmfFamily`, which holds one or both in a document.
-
-Use it when a knowledge bundle needs both. The two repositories' adapt copies validate side by side, but `lokf convert` stops on the elements they share, so this repository's copy is the one way to carry both.
+The schema puts two lmodel schemas together: [NIST AI 100-1](https://doi.org/10.6028/NIST.AI.100-1), the AI Risk Management Framework 1.0, from [lmodel/nist-ai-100-1](https://github.com/lmodel/nist-ai-100-1), and [NIST AI 600-1](https://doi.org/10.6028/NIST.AI.600-1), its Generative AI Profile, from [lmodel/nist-ai-600-1](https://github.com/lmodel/nist-ai-600-1). It copies their modules unchanged and adds one class, `NistAiRmfFamily`, for a document that holds one or both publications. Use it when a knowledge bundle needs both.
 
 ## Crosswalk to ISO/IEC 42001
 
-`just build-crosswalk` writes `tmp/mappings/nist-ai-rmf-to-iso42001.sssom.tsv`, 280 pairs of an AI RMF subcategory and an ISO/IEC 42001 clause or Annex A control. The script reads them from the crosswalk [NIST's AI Resource Center lists](https://airc.nist.gov/airmf-resources/crosswalks/), which Microsoft provided. That document states no licence, so the repository carries neither it nor its pairs. A record of the AI RMF has no IRI of its own, so a row names a subcategory as `nist_ai_100_1:Subcategory#GOVERN_1.1`.
+`just build-crosswalk` writes 280 pairs of an AI RMF subcategory and an ISO/IEC 42001 clause or Annex A control to `tmp/mappings/nist-ai-rmf-to-iso42001.sssom.tsv`. It reads them from the crosswalk Microsoft provided, which [NIST's AI Resource Center lists](https://airc.nist.gov/airmf-resources/crosswalks/). That document does not state a licence, so the repository carries neither it nor its pairs. An AI RMF record has no IRI of its own, so a row names a subcategory as `nist_ai_100_1:Subcategory#GOVERN_1.1`.
 
 ## Mappings
 
-The schema holds the two repositories' mappings unchanged, and `tests/test_schema_rules.py` checks each one against a released copy.
+The schema carries the two repositories' mappings unchanged, and their READMEs list them. `tests/test_schema_rules.py` checks each one, except the one to PROV, against the target's released copy.
 
 ## Repository Structure
 
@@ -36,7 +34,7 @@ The schema holds the two repositories' mappings unchanged, and `tests/test_schem
 * [scripts/](scripts/): the crosswalk's builder and the upstream watch
 * [src/nist_ai_rmf/schema/](src/nist_ai_rmf/schema): the umbrella `nist_ai_rmf.yaml` (edit this) and the vendored modules (do not edit them)
 * [src/nist_ai_rmf/datamodel/](src/nist_ai_rmf/datamodel): the generated Python datamodel
-* [tests/](tests/): Python tests, with example data in [data/](tests/data), the two catalogues in [upstream/](tests/upstream) and the neighbours' adapt copies in [neighbours/](tests/neighbours)
+* [tests/](tests/): Python tests, with example data in [data/](tests/data), the two catalogues in [upstream/](tests/upstream) and, in [neighbours/](tests/neighbours), the released adapt copies the tests compare this one with
 * [website/](website/): the Hugo site built from the README, `docs/`, the schema's pages and the knowledge bundle
 
 ## Developer Tools
@@ -47,26 +45,23 @@ Run `just` to list the project's [just](https://github.com/casey/just/) recipes.
 
 `.lokf/` holds this project's [KTL](https://w3id.org/ktl/) knowledge bundle. Its domain schema, `.lokf/schema/nist-ai-rmf.yaml`, is the copy `just lokf-adapt` writes from `src/nist_ai_rmf/schema/nist_ai_rmf.yaml`, and `just lokf-adapt-check` says when it is stale. Edit the source, never the copy. A release carries the copy as `schema-<tag>-nist-ai-rmf.yaml`, on the terms [CONTRIBUTING.md](CONTRIBUTING.md#releasing-maintainers) gives.
 
-The copy re-roots on `Concept` the classes the two repositories root. In Obsidian, add these to the *Known LOKF types* setting of the KTL Registrar and KTL Curator plugins:
+The copy roots the same classes on `Concept` as the two repositories' copies. In Obsidian, add these to the *Known LOKF types* setting of the KTL Registrar and KTL Curator plugins:
 
 ```text
 AiRmfFunction, AiRmfCategory, AiRmfSubcategory, AiRmfTrustworthinessCharacteristic, AiRmfDimension, AiRmfLifecycleStage, AiRmfActorTask, AiRmfManagementChallenge, AiRmfMeasurementChallenge, AiRmfSpecificRisk, AiRmfHumanAiIssue, AiRmfAttribute, AiRmfSystem, AiRmfActor, AiRmfRisk, AiRmfResidualRisk, AiRmfImpact, AiRmfHarm, AiRmfRiskTolerance, AiRmfBias, AiRmfProfile, GaiRisk, GaiSubcategory, GaiGovernanceConsideration, GaiPreDeploymentTestingConsideration, GaiContentProvenanceConsideration, GaiIncidentDisclosureConsideration, GaiParticipatoryEngagement, GaiFieldTesting, GaiAiRedTeaming, GaiProfile
 ```
 
-Import this copy in place of the two repositories' copies, never beside them. In this copy a class attribute projects under `nist_ai_rmf:` rather than its publication's prefix. [lokf issue 168](https://github.com/nicholsn/lokf/issues/168) reports this, and is closed with no lokf release since 0.9.0. A top-level slot and the committed JSON-LD context keep each publication's IRI. `tests/test_schema_rules.py` checks the copy, and `tests/test_catalogue.py` the context.
+Import this copy in place of the two repositories' copies, never beside them: the two validate together, but `lokf convert` stops on the elements they share. Each element keeps its publication's IRI, in the copy and in the committed JSON-LD context. `tests/test_schema_rules.py` checks the copy, and `tests/test_catalogue.py` the context.
 
 ## License
 
 The schema and the code are under the Apache License 2.0 ([LICENSE](LICENSE)), and the knowledge bundle in [.lokf/knowledge/](.lokf/knowledge) is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-NIST's works are free to reprint under its statement: see [NOTICE](NOTICE), which gives the citations and the crosswalk's position. This is not a NIST project, and its use implies no endorsement by NIST.
+NIST's works are free to reprint under its statement: see [NOTICE](NOTICE), which gives the citations and the crosswalk's position. This is not a NIST project, and its use does not imply endorsement by NIST.
 
 ## Contributing and security
 
-[CONTRIBUTING.md](CONTRIBUTING.md) is the checklist for pull requests and
-releases, [AI_COVENANT.md](AI_COVENANT.md) sets the rules for AI-assisted work,
-[SECURITY.md](SECURITY.md) says how to report a vulnerability, and
-[CHANGELOG.md](CHANGELOG.md) records the changes.
+[CONTRIBUTING.md](CONTRIBUTING.md) is the checklist for pull requests and releases, [AI_COVENANT.md](AI_COVENANT.md) sets the rules for AI-assisted work, [SECURITY.md](SECURITY.md) says how to report a vulnerability, and [CHANGELOG.md](CHANGELOG.md) records the changes.
 
 ## Credits
 
