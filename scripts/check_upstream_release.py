@@ -12,7 +12,8 @@ releases and compares the crosswalk's SHA-256 with its pin. The publications the
 are the two vendoring repositories' watch.
 
 It prints a Markdown report and exits 1 when something moved or a check could not finish.
-Usage::
+Set ``GITHUB_TOKEN`` to raise the API rate limit; the token goes to api.github.com alone
+and never on to a redirect. Usage::
 
     python scripts/check_upstream_release.py [--report FILE]
 """
@@ -23,6 +24,7 @@ import argparse
 import hashlib
 import http.client
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
@@ -66,13 +68,17 @@ class _HttpsOnly(urllib.request.HTTPRedirectHandler):
 
 
 def _download(url: str) -> bytes:
-    """A public file. It carries no token, and the address it starts from is held to the
-    same rule as a redirect."""
+    """A public file. The address it starts from is held to the same rule as a redirect."""
     parts = urllib.parse.urlsplit(url)
     if parts.scheme != "https" or parts.hostname not in ALLOWED_HOSTS:
         raise urllib.error.URLError(f"refused to read {url}")
     opener = urllib.request.build_opener(_HttpsOnly)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and parts.hostname == "api.github.com":
+        # urllib copies ordinary headers onto a redirect, so the token goes in
+        # an unredirected one and reaches api.github.com alone.
+        req.add_unredirected_header("Authorization", f"Bearer {token}")
     with opener.open(req, timeout=120) as resp:
         data = resp.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
