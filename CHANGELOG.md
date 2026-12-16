@@ -6,6 +6,8 @@ The `v0.0.0` tag is a baseline, not a release: it marks where versioning starts 
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-16
+
 ### Fixed
 
 - **The upstream watch sends the workflow token to api.github.com, so GitHub's anonymous rate limit no longer fails it.**
