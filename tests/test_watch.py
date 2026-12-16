@@ -145,3 +145,30 @@ def test_an_address_off_the_list_is_refused(watch):
         watch._download("http://airc.nist.gov/docs/file.pdf")
     with pytest.raises(urllib.error.URLError):
         watch._download("https://example.com/file.pdf")
+
+
+@pytest.mark.parametrize(
+    ("url", "sent"),
+    [
+        ("https://api.github.com/repos/lmodel/iso42001/releases/latest", True),
+        ("https://airc.nist.gov/docs/file.pdf", False),
+    ],
+)
+def test_the_token_reaches_the_api_alone(watch, monkeypatch, url, sent):
+    """GITHUB_TOKEN raises the API rate limit, rides in a header a redirect drops, and
+    never goes to NIST."""
+    monkeypatch.setenv("GITHUB_TOKEN", "t0ken")
+    seen = []
+
+    class Opener:
+        def open(self, req, timeout):
+            seen.append(req)
+            return io.BytesIO(b"{}")
+
+    monkeypatch.setattr(watch.urllib.request, "build_opener", lambda *a: Opener())
+    watch._download(url)
+    (req,) = seen
+    assert req.unredirected_hdrs.get("Authorization") == (
+        "Bearer t0ken" if sent else None
+    )
+    assert "Authorization" not in req.headers

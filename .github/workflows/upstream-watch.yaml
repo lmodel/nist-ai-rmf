@@ -35,10 +35,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # Standard library only, so the runner's Python is enough. It reads GitHub's
-      # and NIST's public addresses and sends no token.
+      # Standard library only, so the runner's Python is enough. The token reaches
+      # api.github.com alone, and NIST's addresses get none.
       - name: Compare the releases and the crosswalk with the pins
         id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/check_upstream_release.py --report "$RUNNER_TEMP/report.md"
 
       - name: Open or update the issue
