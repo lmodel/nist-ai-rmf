@@ -8,6 +8,7 @@ The `v0.0.0` tag is a baseline, not a release: it marks where versioning starts 
 
 ### Fixed
 
+- **The upstream watch sends the workflow token to api.github.com, so GitHub's anonymous rate limit no longer fails it.**
 - **The shell lint runs the runner image's shellcheck instead of downloading one.**
 
 ### Changed
