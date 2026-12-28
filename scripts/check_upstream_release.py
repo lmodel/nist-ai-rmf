@@ -11,9 +11,10 @@ crosswalk at NIST's AI Resource Center can change. The script asks GitHub for th
 releases and compares the crosswalk's SHA-256 with its pin. The publications themselves
 are the two vendoring repositories' watch.
 
-It prints a Markdown report and exits 1 when something moved or a check could not finish.
-Set ``GITHUB_TOKEN`` to raise the API rate limit; the token goes to api.github.com alone
-and never on to a redirect. Usage::
+It prints a Markdown report and exits 1 when something moved, or an answer is too large
+or of another shape. It exits 2 when nothing else needs a person but a source did not
+answer, as on a 403, a 503 or a timeout. Set ``GITHUB_TOKEN`` to raise the API rate
+limit; the token goes to api.github.com alone and never on to a redirect. Usage::
 
     python scripts/check_upstream_release.py [--report FILE]
 """
@@ -159,13 +160,28 @@ def check_crosswalk() -> tuple[list[str], bool]:
     ], True
 
 
+def _unanswered(err: BaseException) -> bool:
+    """Whether a source did not answer: it refused, was busy or broke off.
+
+    A file that is gone, a refused redirect and an answer of another shape say
+    something about the source, so they need a person at once.
+    """
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code in (403, 408, 429) or err.code >= 500
+    if isinstance(err, urllib.error.URLError):
+        return isinstance(err.reason, OSError)
+    return isinstance(
+        err, (ConnectionError, TimeoutError, EOFError, http.client.HTTPException)
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
         "--report", type=Path, help="Also write the Markdown report to this file"
     )
     args = parser.parse_args(argv)
-    lines, attention = [], False
+    lines, attention, unanswered = [], False, False
     for check in (check_vendored, check_awaited, check_crosswalk):
         try:
             found, moved = check()
@@ -173,14 +189,18 @@ def main(argv: list[str] | None = None) -> int:
         # HTTPException a connection cut off mid-read; KeyError and ValueError
         # an answer that is not the JSON the check expects.
         except (OSError, http.client.HTTPException, KeyError, ValueError) as err:
-            found, moved = [f"- **A check could not finish: {_code(err)}.**"], True
+            found = [f"- **A check could not finish: {_code(err)}.**"]
+            moved = not _unanswered(err)
+            unanswered = unanswered or not moved
         lines += found
         attention = attention or moved
     text = "\n".join(lines) + "\n"
     print(text, end="")
     if args.report:
         args.report.write_text(text, encoding="utf-8")
-    return 1 if attention else 0
+    if attention:
+        return 1
+    return 2 if unanswered else 0
 
 
 if __name__ == "__main__":
