@@ -1,6 +1,7 @@
 """Checks the upstream watch's decisions against stubbed answers, so they run offline."""
 
 import hashlib
+import http.client
 import importlib.util
 import io
 import json
@@ -114,12 +115,12 @@ def test_a_failed_download_still_writes_a_report(watch, tmp_path):
     """A check that fails is reported as unfinished, and the other still runs."""
 
     def fail(url):
-        raise urllib.error.URLError("Connection refused")
+        raise urllib.error.URLError(OSError("Connection refused"))
 
     watch.AWAITED = {"lmodel/iso42001": "tests/neighbours/absent.yaml"}
     watch._download = fail
     code, text = _run(watch, tmp_path)
-    assert code == 1
+    assert code == 2
     assert text.count("A check could not finish") == 3
 
 
@@ -172,3 +173,24 @@ def test_the_token_reaches_the_api_alone(watch, monkeypatch, url, sent):
         "Bearer t0ken" if sent else None
     )
     assert "Authorization" not in req.headers
+
+
+@pytest.mark.parametrize(
+    ("err", "unanswered"),
+    [
+        (urllib.error.HTTPError("https://x.example", 403, "no", None, None), True),
+        (urllib.error.HTTPError("https://x.example", 429, "wait", None, None), True),
+        (urllib.error.HTTPError("https://x.example", 503, "busy", None, None), True),
+        (urllib.error.URLError(ConnectionRefusedError()), True),
+        (TimeoutError(), True),
+        (http.client.IncompleteRead(b""), True),
+        (urllib.error.HTTPError("https://x.example", 404, "gone", None, None), False),
+        (urllib.error.HTTPError("https://x.example", 302, "moved", None, None), False),
+        (urllib.error.URLError("refused a redirect"), False),
+        (ValueError("another shape"), False),
+        (FileNotFoundError("a pinned copy"), False),
+    ],
+)
+def test_which_failures_mean_no_answer(watch, err, unanswered):
+    """Only a source that refuses, is busy or breaks off did not answer."""
+    assert watch._unanswered(err) is unanswered
