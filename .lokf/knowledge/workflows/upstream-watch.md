@@ -22,7 +22,7 @@ sources:
     title: how the issue is opened
 generated:
   by: process:ktl-librarian
-  at: "2026-11-07T18:48:05Z"
+  at: "2026-12-28T14:27:07Z"
 status: draft
 ---
 
@@ -30,7 +30,7 @@ status: draft
 
 The workflow runs every Monday, and a failing check opens an issue or comments on the one already open.[^upstream-watch.yaml]
 
-The script asks GitHub for the latest release of each repository it vendors from, and compares the crosswalk's SHA-256 with its pin. It sends no token, and follows a redirect only over https to those hosts.[^watch]
+The script asks GitHub for the latest release of each repository it vendors from, and compares the crosswalk's SHA-256 with its pin. The workflow's token reaches api.github.com alone and never on to a redirect, to raise GitHub's rate limit; NIST's addresses get none.[^watch]
 
 `tests/test_watch.py` runs it against stubbed answers.[^test_watch.py]
 

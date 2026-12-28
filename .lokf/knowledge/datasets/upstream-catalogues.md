@@ -19,6 +19,9 @@ generated:
   by: process:ktl-librarian
   at: "2026-11-07T01:06:19Z"
 status: draft
+verified:
+  - by: process:ktl-librarian
+    at: "2026-12-28T14:27:07Z"
 ---
 
 # The two catalogues

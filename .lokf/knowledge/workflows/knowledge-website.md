@@ -13,7 +13,7 @@ sources:
     title: the header comment and the build job's steps
 generated:
   by: process:ktl-librarian
-  at: "2026-11-15T03:05:39Z"
+  at: "2026-12-28T14:27:07Z"
 status: draft
 ---
 
@@ -22,5 +22,7 @@ status: draft
 The `build` job runs the third-party tools, Hugo, Pagefind and the lokf toolkit, and the repository's own site code, under a read-only token. The `deploy` job holds the Pages scopes, runs for the default branch only, and waits for `KNOWLEDGE_WEBSITE_ENABLED`.[^knowledge-website.yaml]
 
 The `build` job runs `website/scripts/build.sh`, which builds the site and checks its links, and uploads `website/dist` as the Pages artifact.[^knowledge-website.yaml]
+
+A weekly scheduled run also rebuilds the site from the default branch, to carry over what no push brings, such as a changelog promotion whose commit skips CI.[^knowledge-website.yaml]
 
 [^knowledge-website.yaml]: .github/workflows/knowledge-website.yaml, the header comment and the build job's steps

@@ -1,5 +1,18 @@
 # Change Log
 
+## 2026-12-28
+
+* **Changed**: the vendored modules are pinned to lmodel/nist-ai-100-1 and lmodel/nist-ai-600-1 v0.2.4, which changed none of them, so the description no longer names the older v0.1.0/v0.1.1 pins.
+* **Changed**: the pin moved from v0.1.0 to v0.2.4; `scripts/check_upstream_release.py`'s `VENDORED_FROM` and `tests/test_upstream.py` both name the new tag.
+* **Changed**: the pin moved from v0.1.1 to v0.2.4; the two repositories' files did not change at the new tag, so the description drops the now-irrelevant comparison with v0.1.0.
+* **Changed**: a row's object is an Annex A control, not an "Annex B item"; `scripts/build_crosswalk.py` reads a printed Annex B number as the guidance for the Annex A control of the same number, so the pair the PDF yields names the control.
+* **Changed**: `SECURITY.md` now names two release assets, the adapt copy and the bundle zip, and conditions them on the bundle or schema having changed; the concept dropped its third item, a Copilot skill zip, that the current text no longer states.
+* **Changed**: the header comment now says the check runs each day, not each week.
+* **Changed**: the workflow now also rebuilds weekly from the default branch, beside the push-triggered build; the header comment names this.
+* **Changed**: the script now takes `GITHUB_TOKEN` and the workflow passes its own token to api.github.com; this fixed the anonymous rate limit failing the run (CHANGELOG 0.2.5, 2026-12-16).
+* **Changed**: the workflow now runs on a daily schedule gated to this repository's own weekday (not fixed to Mondays), and six jobs, not two, split the work: `earlier` and `apply` were added, and a `record`/`keep` pair now commits a run record to `knowledge-run-records`.
+* **Changed**: the workflow now also attaches an evidence table of `generated`/`verified` events, and the Copilot skill zip is conditional on `KNOWLEDGE_M365_ENABLED` and a `.lokf/m365/` folder, which the body did not say before.
+
 ## 2026-11-15
 
 * **Changed**: sources and text follow the move of `.github/release` to `.release`.
