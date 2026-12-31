@@ -12,7 +12,7 @@ sources:
     resource: SECURITY.md
 generated:
   by: process:ktl-librarian
-  at: "2026-11-05T09:59:50Z"
+  at: "2026-12-28T14:27:07Z"
 status: draft
 ---
 
@@ -20,7 +20,7 @@ status: draft
 
 Report a vulnerability through GitHub's private vulnerability reporting. Only the latest release receives fixes.[^security.md]
 
-The release carries the adapt copy, the bundle as a zip and a Copilot skill zip, each with a checksum and a build-provenance attestation.[^security.md]
+When the bundle or the schema has changed, the release carries two assets, each with a checksum and a build-provenance attestation: the schema's adapt copy and the knowledge bundle as a zip.[^security.md]
 
 The vendored catalogues are NIST's text, and this repository treats them as data. Tests validate them, and nothing executes or renders them.[^security.md]
 

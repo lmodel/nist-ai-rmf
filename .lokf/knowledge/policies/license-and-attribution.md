@@ -20,6 +20,9 @@ generated:
   by: process:ktl-librarian
   at: "2026-11-05T09:59:50Z"
 status: draft
+verified:
+  - by: process:ktl-librarian
+    at: "2026-12-28T14:27:07Z"
 ---
 
 # Licence and attribution

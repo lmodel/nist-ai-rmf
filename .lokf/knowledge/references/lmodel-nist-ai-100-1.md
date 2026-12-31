@@ -3,7 +3,7 @@ type: Reference
 id: https://w3id.org/lmodel/nist-ai-rmf/knowledge/references/lmodel-nist-ai-100-1
 genre: reference
 title: lmodel/nist-ai-100-1
-description: The lmodel repository that models the AI RMF as modules and records. This schema vendors all its modules and its catalogue at v0.1.0, and the weekly watch reports a later release.
+description: The lmodel repository that models the AI RMF as modules and records. This schema vendors all its modules and its catalogue at v0.2.4, and the weekly watch reports a later release.
 source:
   - https://github.com/lmodel/nist-ai-100-1
 about:
@@ -17,7 +17,7 @@ sources:
     title: VENDORED_FROM
 generated:
   by: process:ktl-librarian
-  at: "2026-11-05T09:59:50Z"
+  at: "2026-12-28T14:27:07Z"
 status: draft
 ---
 

@@ -3,7 +3,7 @@ type: Dataset
 id: https://w3id.org/lmodel/nist-ai-rmf/knowledge/datasets/vendored-modules
 genre: reference
 title: Vendored modules
-description: The schema modules of lmodel/nist-ai-100-1 at v0.1.0 and lmodel/nist-ai-600-1 at v0.1.1, each copied unchanged from its tag and held to its hash, so the schema needs no network and cannot move under a release.
+description: The schema modules of lmodel/nist-ai-100-1 and lmodel/nist-ai-600-1, each vendored at v0.2.4 and copied unchanged from its tag and held to its hash, so the schema needs no network and cannot move under a release.
 resource: src/nist_ai_rmf/schema/nist_ai_100_1
 derivedFrom:
   - https://w3id.org/lmodel/nist-ai-rmf/knowledge/references/lmodel-nist-ai-100-1
@@ -21,7 +21,7 @@ sources:
   - resource: src/nist_ai_rmf/schema/nist_ai_600_1_considerations.yaml
 generated:
   by: process:ktl-librarian
-  at: "2026-11-07T01:06:19Z"
+  at: "2026-12-28T14:27:07Z"
 status: draft
 ---
 
